@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>India State & City Selector</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .loading {
+      font-size: 14px;
+      color: #666;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Select State & City</h2>
+
+  <select id="state">
+    <option value="">Loading states...</option>
+  </select>
+
+  <select id="city" disabled>
+    <option value="">Select state first</option>
+  </select>
+
+  <div id="status" class="loading"></div>
+</div>
+
+<script>
+const stateDropdown = document.getElementById("state");
+const cityDropdown = document.getElementById("city");
+const statusText = document.getElementById("status");
+
+const API_BASE = "https://countriesnow.space/api/v0.1";
+
+// Generic POST request helper
+async function postRequest(url, body) {
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) throw new Error("Network response failed");
+
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.msg || "API Error");
+
+    return data.data;
+  } catch (err) {
+    console.error(err);
+    statusText.textContent = "⚠️ Error: " + err.message;
+    return null;
+  }
+}
+
+// Load all Indian states
+async function loadStates() {
+  statusText.textContent = "Loading states...";
+
+  const data = await postRequest(
+    `${API_BASE}/countries/states`,
+    { country: "India" }
+  );
+
+  if (!data) return;
+
+  stateDropdown.innerHTML = `<option value="">Select State</option>`;
+
+  data.states.forEach(state => {
+    const option = document.createElement("option");
+    option.value = state.name;
+    option.textContent = state.name;
+    stateDropdown.appendChild(option);
+  });
+
+  statusText.textContent = "";
+}
+
+// Load cities for selected state
+async function loadCities(state) {
+  if (!state) return;
+
+  cityDropdown.disabled = true;
+  cityDropdown.innerHTML = `<option>Loading cities...</option>`;
+  statusText.textContent = "Fetching cities...";
+
+  const cities = await postRequest(
+    `${API_BASE}/countries/state/cities`,
+    {
+      country: "India",
+      state: state
+    }
+  );
+
+  if (!cities) return;
+
+  cityDropdown.innerHTML = `<option value="">Select City</option>`;
+
+  cities.forEach(city => {
+    const option = document.createElement("option");
+    option.value = city;
+    option.textContent = city;
+    cityDropdown.appendChild(option);
+  });
+
+  cityDropdown.disabled = false;
+  statusText.textContent = "";
+}
+
+// Event listener
+stateDropdown.addEventListener("change", (e) => {
+  loadCities(e.target.value);
+});
+
+// Initialize
+loadStates();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Start Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding-top: 100px;
+            background-color: #f4f4f4;
+        }
+
+        .text-btn {
+            background: none;
+            border: none;
+            color: blue;
+            font-size: 24px;
+            text-decoration: underline;
+            cursor: pointer;
+            margin: 20px;
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 380px;
+            background: white;
+            padding: 20px;
+            border: 1px solid #ccc;
+            box-shadow: 0 0 10px gray;
+            text-align: left;
+        }
+
+        .close-btn {
+            float: right;
+            cursor: pointer;
+            color: red;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        input[type="submit"] {
+            margin-top: 15px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+
+    <script>
+        function openPopup(type) {
+            document.getElementById("overlay").style.display = "block";
+
+            if (type == "signup") {
+                document.getElementById("signupPopup").style.display = "block";
+                document.getElementById("signinPopup").style.display = "none";
+            } else if (type == "signin") {
+                document.getElementById("signinPopup").style.display = "block";
+                document.getElementById("signupPopup").style.display = "none";
+            }
+        }
+
+        function closePopup() {
+            document.getElementById("overlay").style.display = "none";
+            document.getElementById("signupPopup").style.display = "none";
+            document.getElementById("signinPopup").style.display = "none";
+        }
+    </script>
+</head>
+<body>
+
+    <button class="text-btn" onclick="openPopup('signup')">Sign Up</button>
+    <button class="text-btn" onclick="openPopup('signin')">Sign In</button>
+
+    <div id="overlay" onclick="closePopup()"></div>
+
+    <div id="signupPopup" class="popup">
+        <span class="close-btn" onclick="closePopup()">&times;</span>
+        <h2>Sign Up</h2>
+        <form action="main.html" method="post">
+            <label>Customer ID</label>
+            <input type="text" name="cid" required>
+
+            <label>Customer Name</label>
+            <input type="text" name="cname" required>
+
+            <label>Email</label>
+            <input type="email" name="email" required>
+
+            <label>Age</label>
+            <input type="number" name="age" required>
+
+            <label>City</label>
+            <input type="text" name="city" required>
+
+            <label>State</label>
+            <input type="text" name="state" required>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <input type="submit" value="Sign Up">
+        </form>
+    </div>
+
+    <div id="signinPopup" class="popup">
+        <span class="close-btn" onclick="closePopup()">&times;</span>
+        <h2>Sign In</h2>
+        <form action="main.html" method="post">
+            <label>ID No</label>
+            <input type="text" name="idno" required>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <input type="submit" value="Sign In">
+        </form>
+    </div>
+
+</body>
+</html>

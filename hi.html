@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rotating Full Globe</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    #globe {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="globe"></canvas>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r157/three.min.js"></script>
+  <script>
+    const canvas = document.getElementById('globe');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambient);
+
+    const directional = new THREE.DirectionalLight(0xffffff, 0.8);
+    directional.position.set(5, 3, 5);
+    scene.add(directional);
+
+    const geometry = new THREE.SphereGeometry(4.3, 64, 64);
+    const texture = new THREE.TextureLoader().load('https://raw.githubusercontent.com/fireship-io/threejs-webgl-earth/master/images/2_no_clouds_4k.jpg');
+    const material = new THREE.MeshPhongMaterial({ map: texture });
+    const globe = new THREE.Mesh(geometry, material);
+    scene.add(globe);
+
+    camera.position.set(0, 1.8, 10);
+
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 6000;
+    const starVertices = [];
+    for (let i = 0; i < starCount; i++) {
+      const x = THREE.MathUtils.randFloatSpread(400);
+      const y = THREE.MathUtils.randFloatSpread(400);
+      const z = THREE.MathUtils.randFloatSpread(400);
+      starVertices.push(x, y, z);
+    }
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x888888 }));
+    scene.add(stars);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      globe.rotation.y += 0.0015;
+      globe.rotation.x += 0.0002;
+      stars.rotation.y += 0.0001;
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
